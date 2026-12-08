@@ -5,6 +5,8 @@
 #include "const.h"
 #include "src/WLEDpixelBus/WLEDpixelBus.h" // MAX_CUSTOM_CHANNELS, CH_*, LedTiming
 
+constexpr uint32_t BUS_GAIN_UNITY = 0xFFFFFFFFUL; // per-output color correction: all channels at 100%
+
 // Bus configuration structures and helpers (formerly part of bus_manager)
 //==========================================================================
 
@@ -80,6 +82,7 @@ struct BusConfig {
   uint8_t  skipAmount = 0;
   BusChannelLayout channels; // wire layout: resolved from type+colorOrder, or user override when channels.custom
   uint8_t  autoWhite  = RGBW_MODE_MANUAL_ONLY;
+  uint32_t gain       = BUS_GAIN_UNITY; // per-output color correction gain (RGBW32, 255 = 100%)
   // driver & electrical
   uint8_t  driverType      = BUSDRV_RMT;
   uint8_t  busSpeedFactor  = 100;  // percent (100 = default timings)

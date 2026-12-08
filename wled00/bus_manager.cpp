@@ -380,6 +380,7 @@ void BusDigital::setPixelColor(unsigned pix, uint32_t c) {
     if (hasWhite()) {
       c = autoWhiteCalc(c, cct, Bus::_cct);
     }
+    c = applyGain(c); // per-output color correction (after auto-white so the W gain applies to the computed white)
     if (BusManager::_useABL) {
       // Accumulate brightness-scaled channel values for current estimation.
       // For 16-bit types c is unscaled (bri=255 above); ABL slightly over-estimates at low brightness.
@@ -654,6 +655,7 @@ void BusPwm::show() {
   }
   CctPixel cct{};
   if (_type != TYPE_ANALOG_3CH) c = autoWhiteCalc(c, cct, PWMcct); // TODO: if we do autoWhite before gamma the outcome may be color skewed. Needs investigation.
+  c = applyGain(c); // per-output color correction
   uint8_t r = R(c), g = G(c), b = B(c), w = W(c);
 
   auto calcChannelDuty = [&](uint8_t val) -> float {
@@ -923,6 +925,7 @@ void BusNetwork::setPixelColor(unsigned pix, uint32_t c) {
   // note: gamma correction is done by the receiver
   if (_hasWhite) c = autoWhiteCalc(c, cct, Bus::_cct);
   if (Bus::_cct >= 1900) c = colorBalanceFromKelvin(Bus::_cct, c); //color correction from CCT
+  c = applyGain(c); // per-output color correction
   unsigned offset = pix * _UDPchannels;
   _data[offset]   = R(c);
   _data[offset+1] = G(c);
@@ -1557,6 +1560,7 @@ int BusManager::add(const BusConfig &bc, bool placeholder) {
     errorFlag = ERR_NORAM;
     busses.back() = make_unique<BusPlaceholder>(bc);
   }
+  busses.back()->setGain(bc.gain);
   return busses.size();
 }
 

@@ -425,6 +425,13 @@ void getSettingsJS(byte subPage, Print& settingsScript)
       }
       printSetFormValue(settingsScript,sp,speed);
       printSetFormValue(settingsScript,sf,bus->getBusSpeedFactor());
+      {
+        const uint32_t g = bus->getGain();
+        const uint8_t gv[4] = {R(g), G(g), B(g), W(g)};
+        static const char gch[] = "RGBW";
+        char gk[4] = "G?"; gk[2] = offset+s; gk[3] = 0; // per-output color correction gain: GR?, GG?, GB?, GW?
+        for (int k = 0; k < 4; k++) { gk[1] = gch[k]; printSetFormValue(settingsScript, gk, gv[k]); }
+      }
       printSetFormValue(settingsScript,la,bus->getLEDCurrent());
       printSetFormValue(settingsScript,ma,bus->getMaxCurrent());
       printSetFormValue(settingsScript,hs,bus->getCustomText().c_str());

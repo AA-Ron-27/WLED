@@ -301,6 +301,13 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
       bc.driverType = driverType;
       bc.text = text;
       bc.busSpeedFactor = bsf;
+      {
+        uint8_t gv[4] = {255, 255, 255, 255};
+        static const char gch[] = "RGBW";
+        char gk[4] = "G?"; gk[2] = offset+s; gk[3] = 0; // per-output color correction gain: GR?, GG?, GB?, GW?
+        for (int k = 0; k < 4; k++) { gk[1] = gch[k]; if (request->hasArg(gk)) gv[k] = constrain(request->arg(gk).toInt(), 0, 255); }
+        bc.gain = RGBW32(gv[0], gv[1], gv[2], gv[3]);
+      }
       // Customized channel map/timing override: parsed for any digital LED type when the "customize" checkbox (CBen) is submitted.
       char cben[7] = "CBen"; cben[4] = offset+s; cben[5] = 0;
       bc.channels.custom = request->hasArg(cben);
