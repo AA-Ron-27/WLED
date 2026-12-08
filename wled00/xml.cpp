@@ -431,6 +431,7 @@ void getSettingsJS(byte subPage, Print& settingsScript)
         static const char gch[] = "RGBW";
         char gk[4] = "G?"; gk[2] = offset+s; gk[3] = 0; // per-output color correction gain: GR?, GG?, GB?, GW?
         for (int k = 0; k < 4; k++) { gk[1] = gch[k]; printSetFormValue(settingsScript, gk, gv[k]); }
+        gk[1] = 'M'; printSetFormValue(settingsScript, gk, bus->getGamma()); // GM?: per-output gamma x10
       }
       printSetFormValue(settingsScript,la,bus->getLEDCurrent());
       printSetFormValue(settingsScript,ma,bus->getMaxCurrent());

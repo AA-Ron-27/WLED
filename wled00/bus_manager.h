@@ -118,7 +118,7 @@ class Bus {
       _autoWhiteMode = Bus::hasWhite(type) ? aw : RGBW_MODE_MANUAL_ONLY;
     };
 
-    virtual ~Bus() {} //throw the bus under the bus
+    virtual ~Bus(); //throw the bus under the bus (frees per-output gamma table)
 
     virtual void     begin()                                    {};
     virtual void     show()                                     = 0;
@@ -168,6 +168,8 @@ class Bus {
     // per-output color correction gain, packed like a color (RGBW32), each channel 0-255 where 255 = 100% (no change)
     inline  void     setGain(uint32_t g)                        { _gain = g; _hasGain = (g != BUS_GAIN_UNITY); }
     inline  uint32_t getGain() const                            { return _gain; }
+    void             setGamma(uint8_t gx10);                    // per-output gamma x10 (10..30), 0 = use global gamma
+    inline  uint8_t  getGamma() const                           { return _gamma; }
     // AI: end
     virtual const BusChannelLayout& getChannelLayout() const; // returns default layout for non-digital buses (placeholder stores it too)
 
@@ -236,6 +238,13 @@ class Bus {
     uint32_t _gain = BUS_GAIN_UNITY; // per-output color correction gain (RGBW32)
     bool     _hasGain = false;       // cached "gain != unity" so the hot path skips the multiply when unused
 
+    uint8_t  _gamma = 0;             // per-output gamma x10, 0 = global gamma
+    uint8_t *_gammaLUT = nullptr;    // per-output gamma table (256 bytes), only allocated when _gamma != 0
+
+    // applies per-output gamma table to all channels (caller checks _gammaLUT)
+    inline uint32_t applyBusGamma(uint32_t c) const {
+      return RGBW32(_gammaLUT[R(c)], _gammaLUT[G(c)], _gammaLUT[B(c)], _gammaLUT[W(c)]);
+    }
     // scales each channel of c by the per-output gain; (v * (g+1)) >> 8 keeps g=255 lossless
     inline uint32_t applyGain(uint32_t c) const {
       if (!_hasGain) return c;

@@ -307,6 +307,8 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
         char gk[4] = "G?"; gk[2] = offset+s; gk[3] = 0; // per-output color correction gain: GR?, GG?, GB?, GW?
         for (int k = 0; k < 4; k++) { gk[1] = gch[k]; if (request->hasArg(gk)) gv[k] = constrain(request->arg(gk).toInt(), 0, 255); }
         bc.gain = RGBW32(gv[0], gv[1], gv[2], gv[3]);
+        char gm[4] = "GM"; gm[2] = offset+s; gm[3] = 0; // per-output gamma x10
+        bc.gamma = request->hasArg(gm) ? (uint8_t)constrain(request->arg(gm).toInt(), 0, 30) : 0;
       }
       // Customized channel map/timing override: parsed for any digital LED type when the "customize" checkbox (CBen) is submitted.
       char cben[7] = "CBen"; cben[4] = offset+s; cben[5] = 0;

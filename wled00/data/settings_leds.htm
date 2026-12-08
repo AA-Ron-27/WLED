@@ -696,7 +696,7 @@ LED Timing: <select name="SF${s}">
 <option value="130">Slowest (+30%)</option>
 </select>
 </div>
-<div id="gain${s}">Color gain: R<input type="number" name="GR${s}" class="s" min="0" max="255" value="255"> G<input type="number" name="GG${s}" class="s" min="0" max="255" value="255"> B<input type="number" name="GB${s}" class="s" min="0" max="255" value="255"> W<input type="number" name="GW${s}" class="s" min="0" max="255" value="255"></div>
+<div id="gain${s}">Color gain: R<input type="number" name="GR${s}" class="s" min="0" max="255" value="255"> G<input type="number" name="GG${s}" class="s" min="0" max="255" value="255"> B<input type="number" name="GB${s}" class="s" min="0" max="255" value="255"> W<input type="number" name="GW${s}" class="s" min="0" max="255" value="255"><br>Gamma x10 (0=global): <input type="number" name="GM${s}" class="s" min="0" max="30" value="0"></div>
 <div id="net${s}h" class="hide">Host: <input type="text" name="HS${s}" maxlength="32" pattern="[a-zA-Z0-9_\\-]*" onchange="UI()"/>.local</div>
 <div id="dig${s}r" style="display:inline"><br><span id="rev${s}">Reversed</span>: <input type="checkbox" name="CV${s}"></div>
 <div id="dig${s}s" style="display:inline"><br>Skip first LEDs: <input type="number" name="SL${s}" min="0" max="255" value="0" oninput="UI()"></div>
@@ -937,6 +937,7 @@ Swap: <select id="xw${s}" name="XW${s}">
 							d.getElementsByName("SP"+n)[0].value   = v.freq;
 							d.getElementsByName("SF"+n)[0].value   = v.bsf || 100;
 							["R","G","B","W"].forEach((k,j) => d.getElementsByName("G"+k+n)[0].value = Array.isArray(v.gain) ? v.gain[j] : 255);
+							d.getElementsByName("GM"+n)[0].value = v.gam || 0;
 							d.getElementsByName("LA"+n)[0].value   = v.ledma;
 							d.getElementsByName("MA"+n)[0].value   = v.maxpwr;
 							if (v.cch !== undefined && Array.isArray(v.cmap)) {

@@ -44,6 +44,7 @@ class WLEDGamma {
   public:
     [[gnu::hot]] static uint32_t inverseGamma32(uint32_t color);    // apply inverse Gamma to RGBW32 color
     static void calcGammaTable(float gamma);                        // re-calculates & fills gamma tables
+    static void fillGammaTable(float gamma, uint8_t *table);        // fills a caller-owned 256-byte gamma table (per-output gamma)
     static inline uint8_t rawGamma8(uint8_t val) { return gammaT[val]; }            // get value from Gamma table
     static inline uint8_t rawInverseGamma8(uint8_t val) { return gammaT_inv[val]; } // get value from inverse Gamma table
     static inline uint32_t Correct32(uint32_t color) {                              // apply Gamma to RGBW32 color

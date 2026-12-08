@@ -83,6 +83,7 @@ struct BusConfig {
   BusChannelLayout channels; // wire layout: resolved from type+colorOrder, or user override when channels.custom
   uint8_t  autoWhite  = RGBW_MODE_MANUAL_ONLY;
   uint32_t gain       = BUS_GAIN_UNITY; // per-output color correction gain (RGBW32, 255 = 100%)
+  uint8_t  gamma      = 0;              // per-output gamma x10 (10..30), 0 = use global gamma
   // driver & electrical
   uint8_t  driverType      = BUSDRV_RMT;
   uint8_t  busSpeedFactor  = 100;  // percent (100 = default timings)

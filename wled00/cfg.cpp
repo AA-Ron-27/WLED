@@ -274,6 +274,7 @@ bool deserializeConfig(JsonObject doc, bool fromFS) {
       bc.text = host;
       bc.busSpeedFactor = bsf;
       JsonArrayConst gainArr = elm[F("gain")]; // per-output color correction [R,G,B,W], 255 = 100%
+      bc.gamma = elm[F("gam")] | 0; // per-output gamma x10, 0 = global
       if (gainArr.size() == 4) bc.gain = RGBW32(gainArr[0] | 255, gainArr[1] | 255, gainArr[2] | 255, gainArr[3] | 255);
       // Explicit channel-map/timing override. Absent or cch==0 means the type defaults build the bus.
       bc.channels.numChannels = (uint8_t)constrain((int)(elm["cch"] | 0), 0, WLEDpixelBus::MAX_CUSTOM_CHANNELS);
@@ -1069,6 +1070,7 @@ void serializeConfig(JsonObject root) {
     setConfigValue(ins, F("drv"), bus->getDriverType());
     setConfigValue(ins, F("text"), bus->getCustomText());
     setConfigValue(ins, F("bsf"), bus->getBusSpeedFactor());
+    if (bus->getGamma()) setConfigValue(ins, F("gam"), bus->getGamma());
     if (bus->getGain() != BUS_GAIN_UNITY) {
       const uint32_t g = bus->getGain();
       JsonArray gainArr = ins.createNestedArray(F("gain"));

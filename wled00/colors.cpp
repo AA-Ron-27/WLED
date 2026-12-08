@@ -705,6 +705,13 @@ void WLEDGamma::calcGammaTable(float gamma)
   curve.fillTables(gammaT, gammaT_inv);
 }
 
+// fills a caller-owned 256-byte gamma table using the same curve as the global table
+void WLEDGamma::fillGammaTable(float gamma, uint8_t *table)
+{
+  const GammaCurve curve(gamma);
+  curve.fillTables(table, nullptr);
+}
+
 uint32_t WLEDGamma::inverseGamma32(uint32_t color)
 {
   uint8_t w = W(color);
