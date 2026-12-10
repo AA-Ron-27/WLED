@@ -304,7 +304,11 @@ void getSettingsJS(byte subPage, Print& settingsScript)
       printSetClassElementHTML(settingsScript,PSTR("sip"),0,(char*)F("Not connected"));
     }
 
+    #ifdef WLED_DISABLE_WIFI
+    if (false) // no WiFi radio, no access point
+    #else
     if (WiFi.softAPIP()[0] != 0) //is active
+    #endif
     {
       char s[16];
       IPAddress apIP = WiFi.softAPIP();

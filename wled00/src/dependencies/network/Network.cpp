@@ -9,10 +9,12 @@ IPAddress WLEDNetworkClass::localIP()
     return localIP;
   }
 #endif
+#ifndef WLED_DISABLE_WIFI
   localIP = WiFi.localIP();
   if (localIP[0] != 0) {
     return localIP;
   }
+#endif
 
   return INADDR_NONE;
 }
@@ -24,9 +26,11 @@ IPAddress WLEDNetworkClass::subnetMask()
     return ETH.subnetMask();
   }
 #endif
+#ifndef WLED_DISABLE_WIFI
   if (WiFi.localIP()[0] != 0) {
     return WiFi.subnetMask();
   }
+#endif
   return IPAddress(255, 255, 255, 0);
 }
 
@@ -37,9 +41,11 @@ IPAddress WLEDNetworkClass::gatewayIP()
       return ETH.gatewayIP();
   }
 #endif
+#ifndef WLED_DISABLE_WIFI
   if (WiFi.localIP()[0] != 0) {
       return WiFi.gatewayIP();
   }
+#endif
   return INADDR_NONE;
 }
 
@@ -67,13 +73,19 @@ void WLEDNetworkClass::localMAC(uint8_t* MAC)
     }
   }
 #endif
+#ifndef WLED_DISABLE_WIFI
   WiFi.macAddress(MAC);
+#endif
   return;
 }
 
 bool WLEDNetworkClass::isConnected()
 {
+#ifdef WLED_DISABLE_WIFI
+  return isEthernet();
+#else
   return (WiFi.localIP()[0] != 0 && WiFi.status() == WL_CONNECTED) || isEthernet();
+#endif
 }
 
 bool WLEDNetworkClass::isEthernet()

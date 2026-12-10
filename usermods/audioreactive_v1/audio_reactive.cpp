@@ -1522,7 +1522,7 @@ class AudioReactive : public Usermod {
       #ifdef ARDUINO_ARCH_ESP32
         udpSyncConnected = fftUdp.beginMulticast(IPAddress(239, 0, 0, 1), audioSyncPort);
       #else
-        udpSyncConnected = fftUdp.beginMulticast(WiFi.localIP(), IPAddress(239, 0, 0, 1), audioSyncPort);
+        udpSyncConnected = fftUdp.beginMulticast(WLEDNetwork.localIP(), IPAddress(239, 0, 0, 1), audioSyncPort);
       #endif
       }
     }

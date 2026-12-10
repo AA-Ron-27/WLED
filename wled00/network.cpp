@@ -434,6 +434,9 @@ void fillStr2MAC(uint8_t *mac, const char *str) {
 // performs asynchronous scan for available networks (which may take couple of seconds to finish)
 // returns configured WiFi ID with the strongest signal (or default if no configured networks available)
 int findWiFi(bool doScan) {
+#ifdef WLED_DISABLE_WIFI
+  return 0; // no WiFi radio: nothing to scan
+#endif
   if (multiWiFi.size() <= 1) {
     DEBUG_PRINTF_P(PSTR("WiFi: Default SSID (%s) used.\n"), multiWiFi[0].clientSSID);
     return 0;
@@ -553,10 +556,12 @@ void WiFiEvent(WiFiEvent_t event)
     case ARDUINO_EVENT_WIFI_STA_DISCONNECTED:
       if (wasConnected && interfacesInited) {
         DEBUG_PRINTF_P(PSTR("WiFi-E: Disconnected! @ %lus\n"), millis()/1000);
+        #ifndef WLED_DISABLE_WIFI
         if (interfacesInited && multiWiFi.size() > 1 && WiFi.scanComplete() >= 0) {
           findWiFi(true); // reinit WiFi scan
           forceReconnect = true;
         }
+        #endif
         interfacesInited = false;
       }
       break;
@@ -597,9 +602,11 @@ void WiFiEvent(WiFiEvent_t event)
     case ARDUINO_EVENT_ETH_CONNECTED:
       {
       DEBUG_PRINTLN(F("ETH-E: Connected"));
+      #ifndef WLED_DISABLE_WIFI
       if (!apActive) {
         WiFi.disconnect(true); // disable WiFi entirely
       }
+      #endif
       char hostname[64] = {'\0'}; // any "hostname" within a Fully Qualified Domain Name (FQDN) must not exceed 63 characters
       getWLEDhostname(hostname, sizeof(hostname), true); // create DNS name based on mDNS name if set, or fall back to standard WLED server name
       ETH.setHostname(hostname);
@@ -613,7 +620,9 @@ void WiFiEvent(WiFiEvent_t event)
       // may be necessary to reconnect the WiFi when
       // ethernet disconnects, as a way to provide
       // alternative access to the device.
+      #ifndef WLED_DISABLE_WIFI
       if (interfacesInited && WiFi.scanComplete() >= 0) findWiFi(true); // reinit WiFi scan
+      #endif
       forceReconnect = true;
       break;
     #endif

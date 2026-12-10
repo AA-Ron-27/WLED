@@ -140,7 +140,9 @@ void handleSettingsSet(AsyncWebServerRequest *request, byte subPage)
       if (bm >= WIFI_BAND_MODE_2G_ONLY && bm <= WIFI_BAND_MODE_AUTO) {
         if (bm != wifiBandMode) { 
           forceReconnect = true;
+          #ifndef WLED_DISABLE_WIFI
           WiFi.scanDelete();
+          #endif
         }
         wifiBandMode = bm;
       }

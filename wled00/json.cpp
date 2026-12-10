@@ -561,7 +561,9 @@ bool deserializeState(JsonObject root, byte callMode, byte presetId)
     if (!apActive && apMode) WLED::instance().initAP();  // start AP mode immediately
     else if (apActive && !apMode) { // stop AP mode immediately
       dnsServer.stop();
+      #ifndef WLED_DISABLE_WIFI
       WiFi.softAPdisconnect(true);
+      #endif
       apActive = false;
     }
     //bool restart = wifi[F("restart")] | false;
@@ -820,6 +822,12 @@ void serializeInfo(JsonObject root)
   }
 
   JsonObject wifi_info = root.createNestedObject(F("wifi"));
+#ifdef WLED_DISABLE_WIFI
+  wifi_info[F("rssi")] = 0; // no WiFi radio
+  wifi_info[F("signal")] = 0;
+  wifi_info[F("channel")] = 0;
+  wifi_info[F("band")] = F("not available");
+#else
   wifi_info[F("bssid")] = WiFi.BSSIDstr();
   int qrssi = WiFi.RSSI();
   wifi_info[F("rssi")] = qrssi;
@@ -836,6 +844,7 @@ void serializeInfo(JsonObject root)
   } else {
     wifi_info[F("band")] = F("not connected");
   }
+#endif
   wifi_info[F("ap")] = apActive;
 
   JsonObject fs_info = root.createNestedObject("fs");
@@ -846,7 +855,7 @@ void serializeInfo(JsonObject root)
   root[F("ndc")] = nodeListEnabled ? (int)Nodes.size() : -1;
 
 #ifdef ARDUINO_ARCH_ESP32
-  #ifdef WLED_DEBUG
+  #if defined(WLED_DEBUG) && !defined(WLED_DISABLE_WIFI)
     wifi_info[F("txPower")] = (int) WiFi.getTxPower();
     wifi_info[F("sleep")] = (bool) WiFi.getSleep();
   #endif
@@ -1060,6 +1069,9 @@ void serializePalettes(JsonObject root, int page)
 void serializeNetworks(JsonObject root)
 {
   JsonArray networks = root.createNestedArray(F("networks"));
+#ifdef WLED_DISABLE_WIFI
+  return; // no WiFi radio: empty network list
+#endif
   int16_t status = WiFi.scanComplete();
 
   switch (status) {
