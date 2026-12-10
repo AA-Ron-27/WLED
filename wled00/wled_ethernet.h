@@ -30,6 +30,7 @@ extern const ethernet_settings ethernetBoards[];
 
 #define WLED_ETH_RSVD_PINS_COUNT 6
 extern const managed_pin_type esp32_nonconfigurable_ethernet_pins[WLED_ETH_RSVD_PINS_COUNT];
+int getEthernetClockPin(uint8_t ethType); // GPIO of the RMII clock for the given board type, -1 if unknown/unsupported
 #endif
 
 #endif
