@@ -1,0 +1,69 @@
+name: Build Waveshare ESP32-P4-ETH firmware
+
+# Manual build of the experimental Waveshare ESP32-P4-ETH firmware (env waveshare_esp32p4_eth
+# from platformio_override.sample.ini). Runs on pushes to the feature branch, or from the Actions tab with "Run workflow"
+# (the button only appears once this file is on the default branch).
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/practical-meitner-4q11ip
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build waveshare_esp32p4_eth
+    runs-on: ubuntu-24.04
+    env:
+      BUILD_ENV: waveshare_esp32p4_eth
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Use override file with the Waveshare env
+        run: cp platformio_override.sample.ini platformio_override.ini
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Build web UI
+        run: |
+          npm ci
+          npm run build
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Install PlatformIO
+        run: pip install -r requirements.txt
+
+      - name: Build firmware
+        run: pio run -e "$BUILD_ENV"
+
+      # Combine bootloader, partition table, OTA data and app into one image to flash at 0x0.
+      # ESP32-P4 bootloader offset is 0x2000 (see platform-espressif32 builder/frameworks/espidf.py);
+      # otadata and app offsets come from tools/WLED_ESP32_32MB.csv.
+      - name: Create merged image for flashing at 0x0
+        run: |
+          set -e
+          B=".pio/build/$BUILD_ENV"
+          BOOT_APP0=$(find ~/.platformio/packages/framework-arduinoespressif32* -name boot_app0.bin | head -1)
+          mkdir -p out
+          ~/.platformio/penv/bin/python -m esptool --chip esp32p4 merge_bin -o out/WLED_ESP32-P4-ETH_merged_flash-at-0x0.bin \
+            --flash_mode qio --flash_size 32MB \
+            0x2000 "$B/bootloader.bin" 0x8000 "$B/partitions.bin" 0xe000 "$BOOT_APP0" 0x10000 "$B/firmware.bin"
+          cp "$B/firmware.bin" out/WLED_ESP32-P4-ETH_ota-update.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: firmware-waveshare_esp32p4_eth
+          path: out/*.bin
