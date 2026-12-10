@@ -344,7 +344,11 @@ bool initEthernet()
 #endif
 
   if (!PinManager::allocateMultiplePins(pinsToAllocate, 10, PinOwner::Ethernet)) {
-    ETH_DIAG(PSTR("initE: Failed to allocate ethernet pins\n"));
+    ETH_DIAG(PSTR("initE: Failed to allocate ethernet pins:"));
+    for (const managed_pin_type &mpt : pinsToAllocate) {
+      if (mpt.pin >= 0 && PinManager::getPinOwner(mpt.pin) != PinOwner::None) ETH_DIAG(PSTR(" GPIO%d(owner 0x%02X)"), mpt.pin, static_cast<int>(PinManager::getPinOwner(mpt.pin)));
+    }
+    ETH_DIAG(PSTR("\n"));
     return false;
   }
 
